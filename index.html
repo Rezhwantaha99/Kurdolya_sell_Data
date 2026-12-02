@@ -482,6 +482,8 @@ body.is-admin-session .v-sig [contenteditable="true"]:focus{outline:2px dashed #
 body:not(.is-admin-session) #printBtn,
 body:not(.is-admin-session) #printListBtn,
 body:not(.is-admin-session) #printLpgBtn,
+body:not(.is-admin-session) #printInstBtn,
+body:not(.is-admin-session) #exportInstExcelBtn,
 body:not(.is-admin-session) #printVoucherBtn,
 body:not(.is-admin-session) #excelBtn,
 body:not(.is-admin-session) #exportListExcelBtn,
@@ -671,6 +673,24 @@ body:not(.is-admin-session) #exportLpgExcelBtn{
     white-space:nowrap !important;
   }
 
+  /* پرینتی لیستی قیستەکان: هەموو ستوونەکان دیار، بێ دوو ڕیز بوونی نووسین */
+  body.printing-sheet-landscape table.sheet.inst-sheet{font-size:7pt !important;min-width:0 !important;table-layout:auto !important}
+  body.printing-sheet-landscape table.sheet.inst-sheet th,
+  body.printing-sheet-landscape table.sheet.inst-sheet td,
+  body.printing-sheet-landscape table.sheet.inst-sheet tfoot td{white-space:nowrap !important;word-break:normal !important;overflow-wrap:normal !important;padding:4px 4px !important;font-size:7pt !important}
+  body.printing-sheet-landscape table.sheet.inst-sheet .tag{white-space:nowrap !important;font-size:7pt !important;padding:1px 7px !important;color:#111827 !important;background:transparent !important;border:1px solid #94a3b8 !important}
+  body.printing-sheet-landscape table.sheet.inst-sheet tr.inst-overdue td{background:#fee2e2 !important}
+  body.printing-sheet-landscape table.sheet.inst-sheet tr.inst-near td{background:#fef3c7 !important}
+  body.printing-sheet-landscape table.sheet.inst-sheet tr.inst-overdue .tag{color:#991b1b !important;border-color:#dc2626 !important;font-weight:800 !important}
+  body.printing-sheet-landscape table.sheet.inst-sheet tr.inst-near .tag{color:#92400e !important;border-color:#d97706 !important;font-weight:800 !important}
+  body.printing-sheet-landscape .lpg-mini{background:#dbeafe !important;color:#1e3a8a !important;border-color:#60a5fa !important}
+  body.printing-sheet-landscape .inst-summary{margin:0 0 6px !important;gap:6px !important}
+  body.printing-sheet-landscape .inst-summary .isum{background:#ffffff !important;border:1px solid #94a3b8 !important;color:#111827 !important;padding:4px 10px !important;min-width:0 !important}
+  body.printing-sheet-landscape .inst-summary .isum small{color:#374151 !important;font-size:7pt !important;margin:0 !important}
+  body.printing-sheet-landscape .inst-summary .isum b{color:#111827 !important;font-size:9pt !important}
+  body.printing-sheet-landscape .inst-summary .isum.bad b{color:#991b1b !important}
+  body.printing-sheet-landscape .inst-summary .isum.warn b{color:#92400e !important}
+
   .card{margin-top:0;border-radius:16px;border:1.5px solid #94a3b8 !important;background:#ffffff !important;box-shadow:none;break-inside:avoid;page-break-inside:avoid}
   .top{background:linear-gradient(135deg,#2a0f55,#4c1d95) !important;border-bottom:1.5px solid #6b21a8;padding:12px 16px 10px}
   .name{font-size:1.2rem;margin:0 0 4px;color:#ffffff !important}
@@ -683,19 +703,16 @@ body:not(.is-admin-session) #exportLpgExcelBtn{
     display:grid !important;
     padding:10px 16px 12px !important;
     gap:12px !important;
-    grid-template-columns:1.45fr .95fr !important;
+    grid-template-columns:1fr !important;
     align-items:start !important;
     background:#ffffff !important;
   }
   .note-side,
   .note-side.no-note-print{
-    display:block !important;
-    width:100% !important;
-    break-inside:avoid !important;
-    page-break-inside:avoid !important;
+    display:none !important;
   }
   .note-box{
-    display:block !important;
+    display:none !important;
     width:100% !important;
     height:auto !important;
     min-height:110px !important;
@@ -1206,6 +1223,73 @@ body.is-admin-session .v-txt-movable.v-txt-dragging .v-move-grip{
   }
 }
 
+.inst-summary{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.inst-summary .isum{flex:1;min-width:150px;padding:10px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card)}
+.inst-summary .isum small{display:block;color:var(--muted);font-size:.78rem;margin-bottom:2px}
+.inst-summary .isum b{font-size:1.05rem}
+.inst-summary .isum.bad b{color:var(--bad)}
+.inst-summary .isum.warn b{color:var(--gold)}
+table.sheet.inst-sheet{min-width:1100px}
+table.sheet.inst-sheet tbody tr{cursor:pointer}
+table.sheet.inst-sheet tr.inst-overdue td{background:rgba(255,107,138,.10)}
+table.sheet.inst-sheet tr.inst-near td{background:rgba(245,181,61,.10)}
+table.sheet.inst-sheet td .tag{display:inline-block}
+.lpg-mini{display:inline-block;margin-inline-start:4px;padding:0 7px;border-radius:999px;font-size:.7rem;background:rgba(35,83,143,.45);border:1px solid rgba(120,170,230,.5);color:#cfe3ff}
+/* ڕیزی تابەکان: یەک ڕیز، نەک دوو قات */
+main:not(.wide){max-width:1020px}
+.tabs{flex-wrap:nowrap;overflow-x:auto;gap:12px;padding-bottom:6px;scrollbar-width:thin}
+.tabs .tab{flex:1 0 auto;min-width:max-content;white-space:nowrap;padding:12px 16px;font-size:.84rem}
+.tabs .tab.hide{display:none}
+/* دوگمەی ئیمۆجی سیتینگ لە گۆشەی سەرەوە */
+body{position:relative}
+.gear-btn{position:absolute;top:10px;left:12px;z-index:20;width:44px;height:44px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-size:1.4rem;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.gear-btn:hover{border-color:var(--p2)}
+.gear-btn.on{background:linear-gradient(135deg,var(--p2),var(--p1));border-color:transparent}
+.gear-btn.hide{display:none}
+@media print{.gear-btn{display:none !important}}
+.inst-actions{white-space:nowrap}
+.ibtn{display:inline-block;margin-inline-start:5px;padding:5px 10px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--text);font:inherit;font-size:.78rem;font-weight:700;text-decoration:none;cursor:pointer;line-height:1.4}
+.ibtn:hover{border-color:var(--p2)}
+.ibtn.wa{background:rgba(37,211,102,.16);border-color:rgba(37,211,102,.55);color:#9df0bd}
+.ibtn.ok{background:rgba(74,222,128,.16);border-color:rgba(74,222,128,.55);color:var(--ok)}
+.ibtn.off{opacity:.55;cursor:default}
+body:not(.is-admin-session) .inst-paid-btn{display:none}
+@media print{.inst-sheet .no-print-col{display:none !important}}
+@media screen and (max-width:700px){
+  table.sheet.inst-sheet{min-width:0 !important;display:block;border:0}
+  table.sheet.inst-sheet thead,table.sheet.inst-sheet tfoot{display:none}
+  table.sheet.inst-sheet tbody{display:block}
+  table.sheet.inst-sheet tbody tr{display:block;margin-bottom:12px;padding:6px 12px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+  table.sheet.inst-sheet tbody td{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:7px 0 !important;border:0 !important;border-bottom:1px dashed rgba(255,255,255,.1) !important;background:transparent !important;text-align:left !important;white-space:normal}
+  table.sheet.inst-sheet tbody td:last-child{border-bottom:0 !important}
+  table.sheet.inst-sheet tbody td::before{content:attr(data-label);color:var(--muted);font-size:.8rem;font-weight:700;flex:none}
+  table.sheet.inst-sheet tbody td[data-label="#"]{display:none}
+  table.sheet.inst-sheet tbody td.inst-actions{justify-content:flex-start;flex-wrap:wrap;gap:6px}
+  table.sheet.inst-sheet tbody td.inst-actions::before{display:none}
+  table.sheet.inst-sheet tr.inst-overdue{border-color:rgba(255,107,138,.55)}
+  table.sheet.inst-sheet tr.inst-near{border-color:rgba(245,181,61,.55)}
+  .sheet-wrap{overflow:visible}
+}
+
+/* مووبایل: لیستی کڕیار و LPG وەک کارتی گەورە */
+@media screen and (max-width:700px){
+  #customerSheet,#lpgSheet{min-width:0 !important;display:block;border:0;font-size:1rem}
+  #customerSheet colgroup,#lpgSheet colgroup,#customerSheet thead,#lpgSheet thead{display:none}
+  #customerSheet tbody,#lpgSheet tbody,#customerSheet tfoot,#lpgSheet tfoot{display:block}
+  #customerSheet tbody tr,#lpgSheet tbody tr{display:block;margin-bottom:12px;padding:8px 14px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+  #customerSheet tbody td,#lpgSheet tbody td,#customerSheet tfoot td,#lpgSheet tfoot td{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0 !important;border:0 !important;border-bottom:1px dashed rgba(255,255,255,.12) !important;background:transparent !important;font-size:1rem !important;text-align:left !important}
+  #customerSheet tbody td::before,#lpgSheet tbody td::before,#customerSheet tfoot td::before,#lpgSheet tfoot td::before{content:attr(data-label);color:var(--muted);font-size:.9rem;font-weight:700;flex:none}
+  #customerSheet tbody td:last-child,#lpgSheet tbody td:last-child{border-bottom:0 !important}
+  #customerSheet tbody td[data-label="#"],#lpgSheet tbody td[data-label="#"]{display:none}
+  #customerSheet tbody td.txt-r,#lpgSheet tbody td.txt-r{font-size:1.15rem !important}
+  #customerSheet tbody td[colspan],#lpgSheet tbody td[colspan]{display:block;text-align:center !important}
+  #customerSheet tbody td[colspan]::before,#lpgSheet tbody td[colspan]::before{display:none}
+  #customerSheet tfoot tr,#lpgSheet tfoot tr{display:block;padding:8px 14px;border:1px solid rgba(245,181,61,.45);border-radius:16px;background:rgba(245,181,61,.1)}
+  #customerSheet tfoot td.foot-title,#lpgSheet tfoot td.foot-title{display:block;text-align:center !important;font-size:1.05rem !important}
+  #customerSheet tfoot td.foot-title::before,#lpgSheet tfoot td.foot-title::before{display:none}
+  #customerSheet .sheet-wrap,#lpgSheet .sheet-wrap{overflow:visible}
+}
+@media print{#customerSheet td::before,#lpgSheet td::before{display:none !important}}
 </style>
 </head>
 <body>
@@ -1228,12 +1312,11 @@ body.is-admin-session .v-txt-movable.v-txt-dragging .v-move-grip{
 </section>
 
 <main class="hide" id="appMain">
+  <button class="gear-btn hide" id="tabSettings" type="button" title="سیتینگ" aria-label="سیتینگ">⚙️</button>
   <div class="head-bar">
     <h1 data-editable-text="siteTitle">پشکنینی عەرز و مەخزەنی گۆڕەپانی بەرهەمە نەوتییەکان</h1>
     <div class="head-acts">
       <button class="btn alt sm" id="adminBtn" type="button">چوونەژوورەوەی ئەدمین</button>
-      <button class="btn alt sm hide" id="pwMgrBtn" type="button">گۆڕینی پاسۆرد</button>
-      <button class="btn alt sm" id="lockBtn" type="button">قوفڵکردن</button>
     </div>
   </div>
   <div class="print-head" id="printDate"></div>
@@ -1242,10 +1325,10 @@ body.is-admin-session .v-txt-movable.v-txt-dragging .v-move-grip{
     <button class="tab on" id="tabSearch" type="button">گەڕان</button>
     <button class="tab" id="tabList" type="button">لیستی کڕیار</button>
     <button class="tab" id="tabLpg" type="button">لیستی کڕیاری LPG</button>
-    <button class="tab" id="tabVoucher" type="button">پسوڵەی پارە وەرگرتن</button>
+    <button class="tab" id="tabInst" type="button">لیستی قیستەکان</button>
+    <button class="tab hide" id="tabVoucher" type="button">پسوڵەی پارە وەرگرتن</button>
     <button class="tab hide" id="tabLog" type="button">مێژووی گۆڕانکارییەکان</button>
     <button class="tab hide" id="tabAdd" type="button">+ عەرزی نوێ</button>
-    <button class="tab hide" id="tabSettings" type="button">سیتینگ</button>
   </div>
 
   <section id="vSearch">
@@ -1256,7 +1339,7 @@ body.is-admin-session .v-txt-movable.v-txt-dragging .v-move-grip{
 
     <div class="filters" id="filterBar">
       <button class="fchip" data-filter="all" type="button">هەموو عەرزەکان <b id="cntAll">-</b></button>
-      <button class="fchip warn" data-filter="due10" type="button">تا ١٠ ڕۆژی تر <b id="cntDue10">-</b></button>
+      <button class="fchip warn" data-filter="due10" type="button">تا یەک هەفتەی تر <b id="cntDue10">-</b></button>
       <button class="fchip bad" data-filter="overdue" type="button">قیستی دواکەوتوو <b id="cntOverdue">-</b></button>
       <button class="fchip" data-filter="unpaid" type="button">پارەی ماوە <b id="cntUnpaid">-</b></button>
       <button class="fchip ok" data-filter="done" type="button">تەواوکراو <b id="cntDone">-</b></button>
@@ -1321,7 +1404,7 @@ body.is-admin-session .v-txt-movable.v-txt-dragging .v-move-grip{
 
       <div class="list-filters" id="listFilterBar">
         <button class="fchip on" data-lfilter="all" type="button">هەموو <b id="lcntAll">0</b></button>
-        <button class="fchip warn" data-lfilter="due10" type="button">تا ١٠ ڕۆژی تر <b id="lcntDue10">0</b></button>
+        <button class="fchip warn" data-lfilter="due10" type="button">تا یەک هەفتەی تر <b id="lcntDue10">0</b></button>
         <button class="fchip bad" data-lfilter="overdue" type="button">قیستی دواکەوتوو <b id="lcntOverdue">0</b></button>
         <button class="fchip" data-lfilter="unpaid" type="button">پارەی ماوە <b id="lcntUnpaid">0</b></button>
         <button class="fchip ok" data-lfilter="done" type="button">تەواوکراو <b id="lcntDone">0</b></button>
@@ -1385,7 +1468,7 @@ body.is-admin-session .v-txt-movable.v-txt-dragging .v-move-grip{
 
       <div class="list-filters" id="lpgFilterBar">
         <button class="fchip on" data-gfilter="all" type="button">هەموو <b id="gcntAll">0</b></button>
-        <button class="fchip warn" data-gfilter="due10" type="button">تا ١٠ ڕۆژی تر <b id="gcntDue10">0</b></button>
+        <button class="fchip warn" data-gfilter="due10" type="button">تا یەک هەفتەی تر <b id="gcntDue10">0</b></button>
         <button class="fchip bad" data-gfilter="overdue" type="button">قیستی دواکەوتوو <b id="gcntOverdue">0</b></button>
         <button class="fchip" data-gfilter="unpaid" type="button">پارەی ماوە <b id="gcntUnpaid">0</b></button>
         <button class="fchip ok" data-gfilter="done" type="button">تەواوکراو <b id="gcntDone">0</b></button>
@@ -1427,6 +1510,62 @@ body.is-admin-session .v-txt-movable.v-txt-dragging .v-move-grip{
           </thead>
           <tbody id="lpgSheetBody"></tbody>
           <tfoot id="lpgSheetFoot"></tfoot>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="vInst" class="hide">
+    <div class="list-panel">
+      <div class="list-top">
+        <h2>لیستی قیستەکان</h2>
+        <div class="list-actions">
+          <button class="btn alt sm" id="refreshInstBtn" type="button">نوێکردنەوە</button>
+          <button class="btn alt sm" id="printInstBtn" type="button">پرینت (Landscape)</button>
+          <button class="btn xl sm" id="exportInstExcelBtn" type="button">داگرتنی ئێکسل</button>
+        </div>
+      </div>
+      <p class="sub" style="margin:0 0 12px">هەموو ئەو کڕیارانەی قیستیان ماوە (عەرز + LPG). قیستی نزیک = تا یەک هەفتەی داهاتوو.</p>
+
+      <div class="list-search">
+        <input class="in" id="instSearchInput" type="text" placeholder="گەڕان بە ژمارەی گەنجینە، ناو، یان مۆبایل..." autocomplete="off">
+      </div>
+
+      <div class="list-filters" id="instFilterBar">
+        <button class="fchip on" data-ifilter="all" type="button">هەموو قیستە ماوەکان <b id="icntAll">0</b></button>
+        <button class="fchip bad" data-ifilter="overdue" type="button">قەرزی دواکەوتوو <b id="icntOverdue">0</b></button>
+        <button class="fchip warn" data-ifilter="near" type="button">قەرزی نزیک (یەک هەفتە) <b id="icntNear">0</b></button>
+      </div>
+      <div class="list-filters" id="instTypeBar">
+        <button class="fchip on" data-itype="all" type="button">هەموو جۆرەکان</button>
+        <button class="fchip" data-itype="plot" type="button">عەرز</button>
+        <button class="fchip" data-itype="lpg_plot" type="button">LPG</button>
+      </div>
+
+      <div class="inst-summary" id="instSummary"></div>
+      <div class="msg hide" id="instMsg" role="alert"></div>
+
+      <div class="sheet-wrap">
+        <table class="sheet log-table inst-sheet" id="instSheet">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>ژمارەی گەنجینە</th>
+              <th>ناو</th>
+              <th>ژمارەی مۆب</th>
+              <th>قیست</th>
+              <th>بڕی قیست</th>
+              <th>بەرواری قیست</th>
+              <th>دۆخ</th>
+              <th>ژمارەی قیستە ماوەکان</th>
+              <th>کۆی قیستە ماوەکان</th>
+              <th>کۆی دواکەوتوو</th>
+              <th>کۆی گشتی ماوە</th>
+              <th class="no-print-col">کردار</th>
+            </tr>
+          </thead>
+          <tbody id="instSheetBody"></tbody>
+          <tfoot id="instSheetFoot"></tfoot>
         </table>
       </div>
     </div>
@@ -1688,6 +1827,36 @@ body.is-admin-session .v-txt-movable.v-txt-dragging .v-move-grip{
       <p class="settings-sub">دەستکاریکردنی هەموو نووسینەکان، ڕەنگەکان، ستایل و ڕێکخستنەکانی سیستەم بە شێوەی ڕاستەوخۆ (تەنها بۆ ئەدمینی سەرەکی Rezhwan taha).</p>
 
       <div class="sec-card">
+        <h3>ئەکاونت و پاراستن</h3>
+        <div class="head-acts">
+          <button class="btn alt sm hide" id="pwMgrBtn" type="button">گۆڕینی پاسۆرد</button>
+          <button class="btn alt sm" id="lockBtn" type="button">قوفڵکردن</button>
+        </div>
+      </div>
+
+      <div class="sec-card" id="backupCard">
+        <h3>💾 باکئەپ و گەڕاندنەوە</h3>
+        <p class="settings-sub" style="margin:0 0 10px">باکئەپ هەموو کڕیارەکان، لیستی LPG، قیستەکان، مێژووی گۆڕانکارییەکان، دیزاین و ڕێکخستنەکان، پاسۆردەکان و کۆپییەکی ئەم سایتە لە یەک فایلدا دەپارێزێت. فایلەکە نهێنییە، بۆ کەس مەینێرە.</p>
+        <div class="head-acts">
+          <button class="btn sm" id="backupDownloadBtn" type="button">⬇️ داگرتنی باکئەپی تەواو</button>
+          <button class="btn alt sm" id="backupRestoreBtn" type="button">⬆️ گەڕاندنەوە لە باکئەپ</button>
+          <button class="btn alt sm" id="backupSiteBtn" type="button">📄 دەرهێنانی index.html لە باکئەپ</button>
+        </div>
+        <input type="file" id="backupRestoreFile" accept=".json,application/json" class="hide">
+        <input type="file" id="backupSiteFile" accept=".json,application/json" class="hide">
+        <div class="msg hide" id="backupMsg" role="alert" style="margin-top:12px"></div>
+        <details style="margin-top:12px">
+          <summary style="cursor:pointer;font-weight:700">ئەگەر سایتەکە سووتا چۆن بیگەڕێنمەوە؟</summary>
+          <ol style="line-height:2;margin:8px 0 0;padding-inline-start:22px">
+            <li>ئەگەر فایلی سایتەکە نەما: «دەرهێنانی index.html» بە فایلی باکئەپەوە بکە، یان لە GitHub بگەڕێوە بۆ وەشانێکی پێشوو، و دایبنێوە.</li>
+            <li>سایتەکە بکەرەوە و بە پاسۆردی ئەدمینی سەرەکی بچۆ ژوورەوە (ئەگەر Firebase خاڵی بوو، پاسۆردی سەرەتایی کار دەکات).</li>
+            <li>بڕۆ سیتینگ ← «گەڕاندنەوە لە باکئەپ» ← فایلەکە هەڵبژێرە.</li>
+            <li>دووپاتی بکەرەوە، دواتر لاپەڕەکە خۆی نوێ دەبێتەوە و هەموو شتێک وەک پێشوو دەبێت.</li>
+          </ol>
+        </details>
+      </div>
+
+      <div class="sec-card">
         <h3>١. نووسین و ناونیشانەکانی سایت</h3>
         <div class="s-grid">
           <div class="full"><label for="cfgSiteTitle">ناونیشانی سەرەکی سایت (H1)</label><input class="in" id="cfgSiteTitle" type="text"></div>
@@ -1915,11 +2084,11 @@ const num = v => Number(String(v ?? "").replace(/[^\d]/g,"")) || 0;
 const donumNum = v => { const m = String(v ?? "").replace(/,/g,"").match(/\d+(?:\.\d+)?/); return m ? parseFloat(m[0]) : 0; };
 const usd = n => Number(n || 0).toLocaleString("en-US") + "$";
 const usdSheet = n => "$" + Number(n || 0).toLocaleString("en-US", { maximumFractionDigits: 2 });
-const fmtDonum = d => d > 0 ? (Number.isInteger(d) ? d.toFixed(2) : String(d)) : "0.00";
+const fmtDonum = d => (Number(d) > 0 ? (Math.round(Number(d) * 100) / 100).toFixed(2) : "0.00");
 const toISO = s => { const m = String(s||"").match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/); return m ? `${m[3]}-${m[2].padStart(2,"0")}-${m[1].padStart(2,"0")}` : (/^\d{4}-\d{2}-\d{2}$/.test(s) ? s : ""); };
 const fmtDate = iso => { if(!iso) return "بێ بەروار"; const [y,m,d] = iso.split("-"); return `${+d}/${+m}/${y}`; };
 const t0 = new Date(), today = `${t0.getFullYear()}-${String(t0.getMonth()+1).padStart(2,"0")}-${String(t0.getDate()).padStart(2,"0")}`;
-const dPlus10 = new Date(t0.getFullYear(), t0.getMonth(), t0.getDate() + 10);
+const dPlus10 = new Date(t0.getFullYear(), t0.getMonth(), t0.getDate() + 7); /* یەک هەفتە */
 const due10Limit = `${dPlus10.getFullYear()}-${String(dPlus10.getMonth()+1).padStart(2,"0")}-${String(dPlus10.getDate()).padStart(2,"0")}`;
 const nowStamp = () => {
   const n = new Date();
@@ -2166,6 +2335,7 @@ function applyAdminUI(){
   const active = isAdmin();
   document.body.classList.toggle("is-admin-session", active);
   $("tabLog").classList.toggle("hide", !active);
+  $("tabVoucher").classList.toggle("hide", !active);
   $("clearLogBtn").classList.toggle("hide", !isSuperAdmin());
   $("tabAdd").classList.toggle("hide", !active);
   $("tabSettings").classList.toggle("hide", !isSuperAdmin());
@@ -2466,7 +2636,7 @@ $("toggleDisc").onclick = () => {
 };
 
 function view(name){
-  if((name === "form" || name === "settings" || name === "log") && !isAdmin()){
+  if((name === "form" || name === "settings" || name === "log" || name === "voucher") && !isAdmin()){
     openAdminModal();
     return;
   }
@@ -2475,10 +2645,11 @@ function view(name){
     return;
   }
   activeViewName = name;
-  $("appMain").classList.toggle("wide", name === "list" || name === "lpg" || name === "voucher" || name === "log");
+  $("appMain").classList.toggle("wide", name === "list" || name === "lpg" || name === "inst" || name === "voucher" || name === "log");
   $("vSearch").classList.toggle("hide", name !== "search");
   $("vList").classList.toggle("hide", name !== "list");
   $("vLpg").classList.toggle("hide", name !== "lpg");
+  $("vInst").classList.toggle("hide", name !== "inst");
   $("vVoucher").classList.toggle("hide", name !== "voucher");
   $("vLog").classList.toggle("hide", name !== "log");
   $("vForm").classList.toggle("hide", name !== "form");
@@ -2487,6 +2658,7 @@ function view(name){
   $("tabSearch").classList.toggle("on", name === "search");
   $("tabList").classList.toggle("on", name === "list");
   $("tabLpg").classList.toggle("on", name === "lpg");
+  $("tabInst").classList.toggle("on", name === "inst");
   $("tabVoucher").classList.toggle("on", name === "voucher");
   $("tabLog").classList.toggle("on", name === "log");
   $("tabAdd").classList.toggle("on", name === "form");
@@ -2500,6 +2672,8 @@ function view(name){
     fetchAllLpg().then(() => renderLpgList()).catch(err => {
       showMsg($("lpgMsg"), "هەڵە لە هێنانی لیستی LPG: " + (err.code || err.message));
     });
+  } else if(name === "inst"){
+    loadInstList();
   } else if(name === "voucher"){
     populateVoucherCustomerSelect();
     syncVoucherEditableState();
@@ -3216,7 +3390,7 @@ window.addEventListener("beforeprint", () => {
   if(activeViewName === "voucher"){
     document.body.classList.remove("printing-sheet-landscape");
     document.body.classList.add("printing-voucher");
-  } else if(activeViewName === "list" || activeViewName === "lpg"){
+  } else if(activeViewName === "list" || activeViewName === "lpg" || activeViewName === "inst"){
     document.body.classList.remove("printing-voucher");
     document.body.classList.add("printing-sheet-landscape");
   } else {
@@ -3365,18 +3539,18 @@ function buildSheetTable(rows, tbody, tfoot, onRowClick){
     const remClass = s.remaining > 0 ? "rem-pos" : "rem-zero";
 
     tr.innerHTML = `
-      <td>${idx + 1}</td>
-      <td class="num-c"><b>${esc(item.code)}</b></td>
-      <td class="txt-r"><b>${esc(item.data.customer || "بێ ناو")}</b></td>
-      <td class="num-c">${esc(item.data.phone || "-")}</td>
-      <td class="num-c">${fmtDonum(s.donums)}</td>
-      <td class="num-c">${usdSheet(s.landTotal)}</td>
-      <td class="num-c">${usdSheet(s.discount)}</td>
-      <td class="num-c">${usdSheet(s.incomingTotal)}</td>
-      <td class="num-c">${usdSheet(s.afterDiscount)}</td>
-      <td class="num-c">${usdSheet(s.incomingTotal)}</td>
-      <td class="num-c">${usdSheet(s.incomingPlusDiscount)}</td>
-      <td class="num-c ${remClass}">${usdSheet(s.remaining)}</td>
+      <td data-label="#">${idx + 1}</td>
+      <td data-label="ژمارەی گەنجینە" class="num-c"><b>${esc(item.code)}</b></td>
+      <td data-label="ناو" class="txt-r"><b>${esc(item.data.customer || "بێ ناو")}</b></td>
+      <td data-label="ژمارەی مۆب" class="num-c">${esc(item.data.phone || "-")}</td>
+      <td data-label="دۆنم" class="num-c">${fmtDonum(s.donums)}</td>
+      <td data-label="کۆی گشتی" class="num-c">${usdSheet(s.landTotal)}</td>
+      <td data-label="داشکاندن" class="num-c">${usdSheet(s.discount)}</td>
+      <td data-label="پارەی هاتوو 2026" class="num-c">${usdSheet(s.incomingTotal)}</td>
+      <td data-label="کۆی گشتی دوای داشکاندن" class="num-c">${usdSheet(s.afterDiscount)}</td>
+      <td data-label="کۆی گشتی هاتوو" class="num-c">${usdSheet(s.incomingTotal)}</td>
+      <td data-label="کۆی گشتی هاتوو + داشکاندن" class="num-c">${usdSheet(s.incomingPlusDiscount)}</td>
+      <td data-label="کۆی گشتی ماوە" class="num-c ${remClass}">${usdSheet(s.remaining)}</td>
     `;
     tr.onclick = () => onRowClick(item);
     tbody.appendChild(tr);
@@ -3384,15 +3558,15 @@ function buildSheetTable(rows, tbody, tfoot, onRowClick){
 
   tfoot.innerHTML = `
     <tr>
-      <td colspan="4">کۆی گشتی (${rows.length} کڕیار)</td>
-      <td class="num-c">${fmtDonum(totDonum)}</td>
-      <td class="num-c">${usdSheet(totLand)}</td>
-      <td class="num-c">${usdSheet(totDisc)}</td>
-      <td class="num-c">${usdSheet(totInc2026)}</td>
-      <td class="num-c">${usdSheet(totAfterDisc)}</td>
-      <td class="num-c">${usdSheet(totInc)}</td>
-      <td class="num-c">${usdSheet(totIncDisc)}</td>
-      <td class="num-c">${usdSheet(totRem)}</td>
+      <td class="foot-title" colspan="4">کۆی گشتی (${rows.length} کڕیار)</td>
+      <td class="num-c" data-label="دۆنم">${fmtDonum(totDonum)}</td>
+      <td class="num-c" data-label="کۆی گشتی">${usdSheet(totLand)}</td>
+      <td class="num-c" data-label="داشکاندن">${usdSheet(totDisc)}</td>
+      <td class="num-c" data-label="پارەی هاتوو 2026">${usdSheet(totInc2026)}</td>
+      <td class="num-c" data-label="کۆی گشتی دوای داشکاندن">${usdSheet(totAfterDisc)}</td>
+      <td class="num-c" data-label="کۆی گشتی هاتوو">${usdSheet(totInc)}</td>
+      <td class="num-c" data-label="کۆی گشتی هاتوو + داشکاندن">${usdSheet(totIncDisc)}</td>
+      <td class="num-c" data-label="کۆی گشتی ماوە">${usdSheet(totRem)}</td>
     </tr>
   `;
 }
@@ -3610,7 +3784,7 @@ async function applyFilter(type){
     let title = `هەموو عەرزەکان (${list.length}):`;
     if(type === "due10"){
       filtered = list.filter(x => x.sum.dueIn10Days);
-      title = `قیستەکانی تا ١٠ ڕۆژی تر (${fmtDate(today)} تا ${fmtDate(due10Limit)}) — ${filtered.length} کڕیار:`;
+      title = `قیستەکانی تا یەک هەفتەی تر (${fmtDate(today)} تا ${fmtDate(due10Limit)}) — ${filtered.length} کڕیار:`;
     } else if(type === "overdue"){
       filtered = list.filter(x => x.sum.hasOverdue);
       title = `عەرزە قیست دواکەوتووەکان (${filtered.length}):`;
@@ -3622,7 +3796,7 @@ async function applyFilter(type){
       title = `عەرزە تەواوکراوەکان (${filtered.length}):`;
     }
     if(filtered.length === 0){
-      showMsg($("msg"), type === "due10" ? "هیچ قیستێک لە ماوەی ١٠ ڕۆژی داهاتوودا نییە." : "هیچ عەرزێک لەم بەشەدا نییە.");
+      showMsg($("msg"), type === "due10" ? "هیچ قیستێک لە ماوەی یەک هەفتەی داهاتوودا نییە." : "هیچ عەرزێک لەم بەشەدا نییە.");
       return;
     }
     renderResults(filtered, title);
@@ -3706,7 +3880,7 @@ async function search(query, preferCol = ""){
 function getStatus(it){
   if(it.done) return { text:"دراوە", cls:"ok" };
   if(it.date && it.date < today) return { text:"دواکەوتوو", cls:"bad" };
-  if(it.date && it.date >= today && it.date <= due10Limit) return { text:"تا ١٠ ڕۆژ", cls:"warn" };
+  if(it.date && it.date >= today && it.date <= due10Limit) return { text:"تا یەک هەفتە", cls:"warn" };
   return { text:"چاوەڕێ", cls:"" };
 }
 
@@ -3784,6 +3958,12 @@ function printSheetLandscape(headingLabel, msgEl){
 
 function printCustomerList(){
   printSheetLandscape(appCfg?.listHeading || "لیستی کڕیار", $("listMsg"));
+}
+
+function printInstList(){
+  const f = instFilter === "overdue" ? " — قەرزی دواکەوتوو" : (instFilter === "near" ? " — قەرزی نزیک (یەک هەفتە)" : "");
+  const t = instType === "plot" ? " — عەرز" : (instType === "lpg_plot" ? " — LPG" : "");
+  printSheetLandscape("لیستی قیستەکان" + f + t, $("instMsg"));
 }
 
 function printLpgList(){
@@ -4098,6 +4278,418 @@ $("code").addEventListener("keydown", e => { if(e.key === "Enter") search(); });
 $("tabSearch").onclick = () => view("search");
 $("tabList").onclick = () => view("list");
 $("tabLpg").onclick = () => view("lpg");
+/* ===== لیستی قیستەکان ===== */
+let instFilter = "all";
+let instShownRows = [];
+let instType = "all";
+
+const dayDiff = iso => {
+  const [y,m,d] = iso.split("-").map(Number);
+  return Math.round((new Date(y, m-1, d) - new Date(t0.getFullYear(), t0.getMonth(), t0.getDate())) / 86400000);
+};
+
+function buildInstItems(){
+  const out = [];
+  const add = list => (list || []).forEach(item => {
+    const unpaid = (item.data.inst || [])
+      .map((it, i) => ({ ...it, n: i + 1 }))
+      .filter(it => !it.done && num(it.amount) > 0);
+    if(!unpaid.length) return;
+    const dated = unpaid.filter(it => it.date).sort((a, b) => a.date.localeCompare(b.date));
+    const ordered = dated.concat(unpaid.filter(it => !it.date));
+    const overdue = dated.filter(it => it.date < today);
+    const near = dated.filter(it => it.date >= today && it.date <= due10Limit);
+    const sum = arr => arr.reduce((a, it) => a + num(it.amount), 0);
+    out.push({
+      item, unpaid: ordered, overdue, near,
+      focus: overdue[0] || near[0] || ordered[0],
+      sumAll: sum(ordered), sumOverdue: sum(overdue), sumNear: sum(near)
+    });
+  });
+  add(allCache);
+  add(lpgCache);
+  const rank = r => r.overdue.length ? 0 : (r.near.length ? 1 : 2);
+  out.sort((a, b) => rank(a) - rank(b) || (a.focus.date || "9999").localeCompare(b.focus.date || "9999"));
+  return out;
+}
+
+function instStatus(r){
+  if(r.overdue.length){
+    const days = -dayDiff(r.overdue[0].date);
+    const more = r.overdue.length > 1 ? ` (${r.overdue.length} قیست)` : "";
+    return `<span class="tag bad">دواکەوتوو ${days} ڕۆژ${more}</span>`;
+  }
+  if(!r.focus.date) return `<span class="tag">بێ بەروار</span>`;
+  const d = dayDiff(r.focus.date);
+  if(r.near.length) return `<span class="tag warn">${d === 0 ? "ئەمڕۆ" : d + " ڕۆژی ماوە"}</span>`;
+  return `<span class="tag">${d} ڕۆژی ماوە</span>`;
+}
+
+function renderInstList(){
+  const all = buildInstItems();
+  const q = ($("instSearchInput").value || "").trim();
+  const qNorm = norm(q), qDigits = digits(q);
+
+  let rows = all.filter(r => instType === "all" || r.item.col === instType);
+  if(q){
+    rows = rows.filter(r => {
+      const it = r.item;
+      return it.code === q || norm(it.code).includes(qNorm) || norm(it.data.customer).includes(qNorm) ||
+        (qDigits.length >= 2 && digits(it.data.phone).includes(qDigits));
+    });
+  }
+
+  /* ژمارەی چیپەکان (دوای فلتەری جۆر و گەڕان) */
+  $("icntAll").textContent = rows.length;
+  $("icntOverdue").textContent = rows.filter(r => r.overdue.length).length;
+  $("icntNear").textContent = rows.filter(r => r.near.length).length;
+
+  if(instFilter === "overdue") rows = rows.filter(r => r.overdue.length);
+  if(instFilter === "near") rows = rows.filter(r => r.near.length);
+
+  const totAll = rows.reduce((a, r) => a + r.sumAll, 0);
+  const totOver = rows.reduce((a, r) => a + r.sumOverdue, 0);
+  const totNear = rows.reduce((a, r) => a + r.sumNear, 0);
+  $("instSummary").innerHTML = `
+    <div class="isum bad"><small>کۆی قەرزی دواکەوتوو</small><b>${usd(totOver)}</b></div>
+    <div class="isum warn"><small>کۆی قەرزی نزیک (تا ${esc(fmtDate(due10Limit))})</small><b>${usd(totNear)}</b></div>
+    <div class="isum"><small>کۆی هەموو قیستە ماوەکان</small><b>${usd(totAll)}</b></div>`;
+
+  const body = $("instSheetBody");
+  body.innerHTML = "";
+  rows.forEach((r, idx) => {
+    const it = r.item, f = r.focus, isLpg = it.col === "lpg_plot";
+    const tr = document.createElement("tr");
+    if(r.overdue.length) tr.className = "inst-overdue";
+    else if(r.near.length) tr.className = "inst-near";
+    const intl = phoneToIntl(it.data.phone);
+    const waHref = intl ? "https://wa.me/" + intl + "?text=" + encodeURIComponent(buildInstMessage(r)) : "";
+    const actions = (intl
+      ? `<a class="ibtn" href="tel:+${intl}" title="پەیوەندی">📞</a><a class="ibtn wa" href="${esc(waHref)}" target="_blank" rel="noopener">واتسئاپ</a>`
+      : `<span class="ibtn off">بێ مۆبایل</span>`)
+      + `<button class="ibtn ok inst-paid-btn" type="button">✓ دراوە</button>`;
+    tr.innerHTML = `
+      <td data-label="#">${idx + 1}</td>
+      <td class="num-c" data-label="ژمارەی گەنجینە"><b>${esc(it.code)}</b>${isLpg ? '<span class="lpg-mini">LPG</span>' : ""}</td>
+      <td class="txt-r" data-label="ناو"><b>${esc(it.data.customer || "بێ ناو")}</b></td>
+      <td class="num-c" data-label="ژمارەی مۆب">${esc(it.data.phone || "-")}</td>
+      <td data-label="قیست">قیستی ${f.n}</td>
+      <td class="num-c" data-label="بڕی قیست">${usdSheet(num(f.amount))}</td>
+      <td class="num-c" data-label="بەرواری قیست">${esc(fmtDate(f.date))}</td>
+      <td data-label="دۆخ">${instStatus(r)}</td>
+      <td class="num-c" data-label="ژمارەی قیستە ماوەکان">${r.unpaid.length}</td>
+      <td class="num-c" data-label="کۆی قیستە ماوەکان">${usdSheet(r.sumAll)}</td>
+      <td class="num-c ${r.sumOverdue > 0 ? "rem-pos" : ""}" data-label="کۆی دواکەوتوو">${usdSheet(r.sumOverdue)}</td>
+      <td class="num-c" data-label="کۆی گشتی ماوە">${usdSheet(it.sum.remaining)}</td>
+      <td class="no-print-col inst-actions" data-label="کردار">${actions}</td>`;
+    tr.querySelectorAll(".ibtn").forEach(el => el.addEventListener("click", e => e.stopPropagation()));
+    tr.querySelector(".inst-paid-btn").onclick = e => { e.stopPropagation(); markInstPaid(r); };
+    tr.onclick = () => {
+      if(isLpg && isAdmin()){
+        openForm(it.code, it.data, false, "lpg_plot");
+      } else {
+        view("search");
+        $("code").value = it.code;
+        current = { ...it, col: it.col };
+        render();
+        $("card").scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    };
+    body.appendChild(tr);
+  });
+
+  $("instSheetFoot").innerHTML = `
+    <tr>
+      <td colspan="9">کۆی گشتی (${rows.length} کڕیار)</td>
+      <td class="num-c">${usdSheet(totAll)}</td>
+      <td class="num-c">${usdSheet(totOver)}</td>
+      <td class="num-c">${usdSheet(rows.reduce((a, r) => a + Math.max(0, r.item.sum.remaining), 0))}</td>
+      <td class="no-print-col"></td>
+    </tr>`;
+  instShownRows = rows;
+
+  if(!rows.length){
+    showMsg($("instMsg"), instFilter === "overdue" ? "هیچ قەرزێکی دواکەوتوو نییە."
+      : instFilter === "near" ? "هیچ قیستێک لە ماوەی یەک هەفتەی داهاتوودا نییە."
+      : "هیچ کڕیارێک قیستی ماوەی نییە.");
+  } else {
+    $("instMsg").classList.add("hide");
+  }
+}
+
+function phoneToIntl(raw){
+  const m = toLatinDigits(raw).match(/\d[\d\s\-]{6,}\d/);
+  if(!m) return "";
+  let p = m[0].replace(/\D/g, "");
+  if(p.startsWith("00")) p = p.slice(2);
+  if(p.startsWith("964")) return p;
+  if(p.startsWith("0")) p = p.slice(1);
+  return "964" + p;
+}
+
+function buildInstMessage(r){
+  const it = r.item, f = r.focus, isLpg = it.col === "lpg_plot";
+  const name = it.data.customer || "";
+  const place = `${isLpg ? "گەنجینەی" : "عەرزی"} ${it.code} (${fmtDonum(it.sum.donums)} دۆنم)`;
+  const rem = usd(Math.max(0, it.sum.remaining));
+  const tail = "تکایە سەردانمان بکە بۆ دەفعکردنی بڕە پارەکە. سوپاس.";
+  if(r.overdue.length > 1){
+    return `سڵاو کاک ${name}، ${r.overdue.length} قیستی ${place} دواکەوتووە.\n` +
+      `کۆی قیستە دواکەوتووەکان: ${usd(r.sumOverdue)} .\n` +
+      `کۆی بڕی پارەی ماوەت لەگەڵ ئەم قیستانە: ${rem} .\n${tail}`;
+  }
+  if(r.overdue.length === 1){
+    const days = -dayDiff(r.overdue[0].date);
+    return `سڵاو کاک ${name}، قیستی ${r.overdue[0].n} ی ${place} بە بڕی ${usd(r.overdue[0].amount)} دواکەوتووە.\n` +
+      `بەرواری قیستەکە: ${fmtDate(r.overdue[0].date)} ، ${days} ڕۆژ دواکەوتووە.\n` +
+      `کۆی بڕی پارەی ماوەت لەگەڵ ئەم قیستە: ${rem} .\n${tail}`;
+  }
+  return `سڵاو کاک ${name}، ئەمە بیرخستنەوەیەکی دۆستانەیە. قیستی ${f.n} ی ${place} بە بڕی ${usd(f.amount)} .\n` +
+    `بەرواری قیستەکە: ${fmtDate(f.date)} .\n` +
+    `کۆی بڕی پارەی ماوەت لەگەڵ ئەم قیستە: ${rem} .\n${tail}`;
+}
+
+async function markInstPaid(r){
+  if(!isAdmin()){ openAdminModal(); return; }
+  const msg = $("instMsg"), it = r.item, f = r.focus, idx = f.n - 1;
+  const ans = prompt(`تۆمارکردنی قیستی ${f.n}ی ${it.data.customer || ""} (${usd(f.amount)}) وەک دراوە.\nبەرواری دانەوە (ساڵ-مانگ-ڕۆژ):`, today);
+  if(ans === null) return;
+  const paidDate = toLatinDigits(ans).trim() || today;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(paidDate)){
+    showMsg(msg, "بەروار دەبێت بەم شێوەیە بێت: " + today);
+    return;
+  }
+  const inst = it.data.inst.map((x, i) => i === idx ? { ...x, done: true, paidDate } : { ...x });
+  const data = { ...it.data, inst, lastEditedBy: adminName, lastEditedAt: nowStamp() };
+  try{
+    await setDoc(doc(db, it.col, it.code), data);
+    await recordActivity("دەستکاری", it.col, it.code, data.customer,
+      `قیستی ${f.n} (${usd(f.amount)}) وەک دراوە تۆمار کرا • بەرواری دانەوە: ${fmtDate(paidDate)}`);
+    await Promise.all([fetchAllPlots(true), fetchAllLpg(true)]);
+    renderInstList();
+    showMsg(msg, `قیستی ${f.n}ی ${data.customer || ""} وەک دراوە تۆمار کرا ✅`, true);
+  }catch(e){
+    showMsg(msg, "هەڵە لە تۆمارکردنی قیست: " + (e.code || e.message));
+  }
+}
+
+function instStatusText(r){
+  if(r.overdue.length){
+    const days = -dayDiff(r.overdue[0].date);
+    return `دواکەوتوو ${days} ڕۆژ` + (r.overdue.length > 1 ? ` (${r.overdue.length} قیست)` : "");
+  }
+  if(!r.focus.date) return "بێ بەروار";
+  const d = dayDiff(r.focus.date);
+  return r.near.length && d === 0 ? "ئەمڕۆ" : d + " ڕۆژی ماوە";
+}
+
+function exportInstExcel(){
+  const msg = $("instMsg");
+  if(!requireAdminForAction(msg, "داگرتنی ئێکسل")) return;
+  const rows = instShownRows;
+  if(!rows.length){ showMsg(msg, "هیچ داتایەک نییە بۆ داگرتن بە ئێکسل."); return; }
+  const f = instFilter === "overdue" ? " — قەرزی دواکەوتوو" : (instFilter === "near" ? " — قەرزی نزیک (یەک هەفتە)" : "");
+  const t = instType === "plot" ? " — عەرز" : (instType === "lpg_plot" ? " — LPG" : "");
+  const titleText = "لیستی قیستەکان" + f + t + " — گۆڕەپانی بەرهەمە نەوتییەکان";
+  const subtitleText = `بەرواری دەرکردن: ${fmtDate(today)} • ژمارەی کڕیار: ${rows.length} • ئەدمین: ${adminName}`;
+  let totAll = 0, totOver = 0, totRem = 0;
+  const bodyHtml = rows.map((r, idx) => {
+    const it = r.item, fo = r.focus;
+    totAll += r.sumAll; totOver += r.sumOverdue; totRem += Math.max(0, it.sum.remaining);
+    return `<tr>
+      <td class="num-c">${idx + 1}</td>
+      <td class="num-c" style="mso-number-format:'\\@'">${esc(it.code)}${it.col === "lpg_plot" ? " (LPG)" : ""}</td>
+      <td class="txt-r">${esc(it.data.customer || "بێ ناو")}</td>
+      <td class="num-c" style="mso-number-format:'\\@'">${esc(it.data.phone || "-")}</td>
+      <td class="num-c">قیستی ${fo.n}</td>
+      <td class="num-c">${usdSheet(num(fo.amount))}</td>
+      <td class="num-c">${esc(fmtDate(fo.date))}</td>
+      <td class="num-c">${esc(instStatusText(r))}</td>
+      <td class="num-c">${r.unpaid.length}</td>
+      <td class="num-c">${usdSheet(r.sumAll)}</td>
+      <td class="num-c ${r.sumOverdue > 0 ? "rem-pos" : ""}">${usdSheet(r.sumOverdue)}</td>
+      <td class="num-c">${usdSheet(it.sum.remaining)}</td>
+    </tr>`;
+  }).join("");
+  const headHtml = `<tr><th>#</th><th>ژمارەی گەنجینە</th><th>ناو</th><th>ژمارەی مۆب</th><th>قیست</th><th>بڕی قیست</th><th>بەرواری قیست</th><th>دۆخ</th><th>ژمارەی قیستە ماوەکان</th><th>کۆی قیستە ماوەکان</th><th>کۆی دواکەوتوو</th><th>کۆی گشتی ماوە</th></tr>`;
+  const footHtml = `<tr><td colspan="9">کۆی گشتی (${rows.length} کڕیار)</td><td class="num-c">${usdSheet(totAll)}</td><td class="num-c">${usdSheet(totOver)}</td><td class="num-c">${usdSheet(totRem)}</td></tr>`;
+  const html = buildExcelDocument(titleText, subtitleText, "#2a0f55", headHtml, bodyHtml, footHtml);
+  const blob = new Blob(["\uFEFF" + html], { type: "application/vnd.ms-excel;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = `لیستی_قیستەکان_${today}.xls`;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+async function loadInstList(force = false){
+  try{
+    await Promise.all([fetchAllPlots(force), fetchAllLpg(force)]);
+    renderInstList();
+  }catch(err){
+    showMsg($("instMsg"), "هەڵە لە هێنانی لیستی قیستەکان: " + (err.code || err.message));
+  }
+}
+
+document.querySelectorAll("#instFilterBar .fchip").forEach(btn => {
+  btn.onclick = () => {
+    instFilter = btn.dataset.ifilter;
+    document.querySelectorAll("#instFilterBar .fchip").forEach(b => b.classList.toggle("on", b === btn));
+    renderInstList();
+  };
+});
+document.querySelectorAll("#instTypeBar .fchip").forEach(btn => {
+  btn.onclick = () => {
+    instType = btn.dataset.itype;
+    document.querySelectorAll("#instTypeBar .fchip").forEach(b => b.classList.toggle("on", b === btn));
+    renderInstList();
+  };
+});
+$("instSearchInput").addEventListener("input", renderInstList);
+$("refreshInstBtn").onclick = async () => {
+  await loadInstList(true);
+  showMsg($("instMsg"), "لیستەکە نوێ کرایەوە.", true);
+};
+$("tabInst").onclick = () => view("inst");
+$("printInstBtn").onclick = printInstList;
+$("exportInstExcelBtn").onclick = exportInstExcel;
+/* ===== باکئەپ و گەڕاندنەوە ===== */
+const BACKUP_FORMAT = "oil-yard-backup";
+const BACKUP_COLS = ["plot", "lpg_plot", "activity_log"];
+
+async function readWholeCollection(name){
+  const snap = await getDocs(collection(db, name));
+  const o = {};
+  snap.forEach(d => { o[d.id] = d.data(); });
+  return o;
+}
+async function readSettingsDoc(id){
+  const snap = await getDoc(doc(db, "settings", id));
+  return snap.exists() ? snap.data() : null;
+}
+async function buildBackup(){
+  const [plot, lpg_plot, activity_log, appearance, security] = await Promise.all([
+    readWholeCollection("plot"), readWholeCollection("lpg_plot"), readWholeCollection("activity_log"),
+    readSettingsDoc("appearance"), readSettingsDoc("security")
+  ]);
+  let siteHtml = "";
+  try{
+    const r = await fetch(location.href.split("#")[0], { cache: "no-store" });
+    if(r.ok){ const t = await r.text(); if(/<!DOCTYPE/i.test(t)) siteHtml = t; }
+  }catch(_){}
+  return {
+    format: BACKUP_FORMAT, version: 1,
+    createdAt: new Date().toISOString(), createdBy: adminName || "",
+    data: { plot, lpg_plot, activity_log, settings: { appearance, security } },
+    siteHtml
+  };
+}
+function backupStamp(){
+  const n = new Date(), p = x => String(x).padStart(2, "0");
+  return `${n.getFullYear()}-${p(n.getMonth()+1)}-${p(n.getDate())}_${p(n.getHours())}-${p(n.getMinutes())}`;
+}
+function downloadText(filename, text, mime){
+  const url = URL.createObjectURL(new Blob([text], { type: mime || "application/json" }));
+  const a = document.createElement("a");
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+function backupCounts(b){
+  const d = b.data || {};
+  return {
+    plot: Object.keys(d.plot || {}).length,
+    lpg: Object.keys(d.lpg_plot || {}).length,
+    log: Object.keys(d.activity_log || {}).length,
+    appearance: !!(d.settings && d.settings.appearance),
+    security: !!(d.settings && d.settings.security),
+    site: !!b.siteHtml
+  };
+}
+async function parseBackupFile(file){
+  let obj;
+  try{ obj = JSON.parse(await file.text()); }catch(_){ throw new Error("ئەم فایلە فایلی باکئەپ نییە."); }
+  if(!obj || obj.format !== BACKUP_FORMAT || !obj.data) throw new Error("ئەم فایلە فایلی باکئەپی ئەم سایتە نییە.");
+  return obj;
+}
+async function downloadBackup(){
+  const b = await buildBackup();
+  downloadText(`oil-yard-backup-${backupStamp()}.json`, JSON.stringify(b));
+  return b;
+}
+async function writeChunked(entries, writer){
+  for(let i = 0; i < entries.length; i += 20){
+    await Promise.all(entries.slice(i, i + 20).map(writer));
+  }
+}
+
+$("backupDownloadBtn").onclick = async () => {
+  const msg = $("backupMsg");
+  showMsg(msg, "کەمێک چاوەڕێ بکە، باکئەپ دروست دەکرێت...", true);
+  try{
+    const b = await downloadBackup();
+    const c = backupCounts(b);
+    showMsg(msg, `باکئەپ داگیرا ✅ — عەرز: ${c.plot} • LPG: ${c.lpg} • مێژوو: ${c.log} • دیزاین: ${c.appearance ? "بەڵێ" : "نا"} • پاسۆرد: ${c.security ? "بەڵێ" : "نا"} • کۆپی سایت: ${c.site ? "بەڵێ" : "نا (لە GitHub هەیە)"}`, true);
+  }catch(e){
+    showMsg(msg, "هەڵە لە دروستکردنی باکئەپ: " + (e.code || e.message));
+  }
+};
+
+$("backupRestoreBtn").onclick = () => { $("backupRestoreFile").value = ""; $("backupRestoreFile").click(); };
+$("backupRestoreFile").onchange = async ev => {
+  const file = ev.target.files && ev.target.files[0];
+  if(!file) return;
+  const msg = $("backupMsg");
+  try{
+    const b = await parseBackupFile(file);
+    const c = backupCounts(b);
+    const when = b.createdAt ? new Date(b.createdAt).toLocaleString("en-GB") : "نەزانراو";
+    const ok = confirm(
+      `گەڕاندنەوە لە باکئەپی ${when}\n\n` +
+      `عەرز: ${c.plot}\nLPG: ${c.lpg}\nمێژووی گۆڕانکاری: ${c.log}\n` +
+      `دیزاین: ${c.appearance ? "بەڵێ" : "نا"}\nپاسۆرد: ${c.security ? "بەڵێ" : "نا"}\n\n` +
+      `ئەو زانیارییانەی ئێستا هەمان کۆد/ناویان هەیە دەگۆڕدرێن بە وەشانی باکئەپ. ئەوانەی لە باکئەپدا نین ناسڕدرێنەوە.\n` +
+      `پێش گەڕاندنەوە، باکئەپێکی ئاسایش لە دۆخی ئێستا دادەگیرێت.\n\nدەتەوێت بەردەوام بیت؟`
+    );
+    if(!ok) return;
+
+    showMsg(msg, "باکئەپی ئاسایشی دۆخی ئێستا دادەگیرێت...", true);
+    try{
+      const cur = await buildBackup();
+      downloadText(`oil-yard-BEFORE-restore-${backupStamp()}.json`, JSON.stringify(cur));
+    }catch(_){ /* ئەگەر Firebase خاڵی بوو بەردەوام دەبین */ }
+
+    const d = b.data;
+    for(const name of BACKUP_COLS){
+      const entries = Object.entries(d[name] || {});
+      showMsg(msg, `گەڕاندنەوەی ${name}: ${entries.length}...`, true);
+      await writeChunked(entries, ([id, data]) => setDoc(doc(db, name, id), data));
+    }
+    if(d.settings && d.settings.appearance) await setDoc(doc(db, "settings", "appearance"), d.settings.appearance);
+    if(d.settings && d.settings.security) await setDoc(doc(db, "settings", "security"), d.settings.security);
+
+    showMsg(msg, "گەڕاندنەوە تەواو بوو ✅ — لاپەڕەکە نوێ دەبێتەوە...", true);
+    try{ localStorage.removeItem("oil_yard_security"); localStorage.removeItem("oil_yard_appearance"); }catch(_){}
+    setTimeout(() => location.reload(), 1800);
+  }catch(e){
+    showMsg(msg, "هەڵە لە گەڕاندنەوە: " + (e.code || e.message));
+  }
+};
+
+$("backupSiteBtn").onclick = () => { $("backupSiteFile").value = ""; $("backupSiteFile").click(); };
+$("backupSiteFile").onchange = async ev => {
+  const file = ev.target.files && ev.target.files[0];
+  if(!file) return;
+  const msg = $("backupMsg");
+  try{
+    const b = await parseBackupFile(file);
+    if(!b.siteHtml){ showMsg(msg, "ئەم باکئەپە کۆپی سایتی تێدا نییە. فایلی index.html لە GitHub بگەڕێنەوە."); return; }
+    downloadText("index.html", b.siteHtml, "text/html");
+    showMsg(msg, "فایلی index.html دەرهێنرا ✅ — لە GitHub دایبنێوە.", true);
+  }catch(e){
+    showMsg(msg, "هەڵە: " + (e.code || e.message));
+  }
+};
 $("tabVoucher").onclick = () => view("voucher");
 $("tabLog").onclick = () => view("log");
 $("tabAdd").onclick = () => openForm("", null, false, "plot");
