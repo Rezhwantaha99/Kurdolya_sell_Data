@@ -1293,6 +1293,7 @@ body:not(.is-admin-session) .inst-paid-btn{display:none}
 }
 @media print{#customerSheet td::before,#lpgSheet td::before{display:none !important}}
 
+.btn.notify-on{background:rgba(34,197,94,.18);border-color:rgba(34,197,94,.6);color:#86efac}
 /* لیستی قیستەکان: هەموو نووسینەکان لەسەر یەک ڕیز، بەبێ لەرزاندن */
 .inst-check{width:30px;height:30px;border-radius:8px;border:2px solid var(--muted);background:transparent;cursor:pointer;padding:0;display:inline-flex;align-items:center;justify-content:center;font-size:1.1rem;line-height:1;color:transparent;transition:.15s}
 .inst-check:hover{border-color:#22c55e}
@@ -1301,10 +1302,10 @@ body:not(.is-admin-session) .inst-paid-btn{display:none}
 .ibtn.wa{font-size:1.2rem;padding:4px 10px;background:rgba(34,197,94,.15);border-color:rgba(34,197,94,.5)}
 @media screen and (min-width:701px){
   table.sheet.inst-sheet{width:100% !important;min-width:0 !important;table-layout:auto}
-  table.sheet.inst-sheet th{white-space:nowrap;padding:10px 6px !important;font-size:.82rem !important;text-align:center}
-  table.sheet.inst-sheet td{padding:9px 6px !important;font-size:.9rem !important;white-space:nowrap;text-align:center}
-  table.sheet.inst-sheet td:nth-child(3){text-align:right}
-  table.sheet.inst-sheet td .tag{white-space:nowrap;font-size:.82rem;padding:3px 9px}
+  table.sheet.inst-sheet th{white-space:normal;padding:10px 4px !important;font-size:.85rem !important;line-height:1.3;text-align:center}
+  table.sheet.inst-sheet td{padding:10px 4px !important;font-size:1rem !important;white-space:nowrap;text-align:center}
+  table.sheet.inst-sheet td.inst-name{text-align:right;white-space:nowrap;line-height:1.5;font-size:1.05rem !important}
+  table.sheet.inst-sheet td .tag{white-space:nowrap;font-size:.92rem;padding:3px 9px}
   table.sheet.inst-sheet td.inst-actions{white-space:nowrap}
 }
 </style>
@@ -1333,7 +1334,8 @@ body:not(.is-admin-session) .inst-paid-btn{display:none}
   <div class="head-bar">
     <h1 data-editable-text="siteTitle">پشکنینی عەرز و مەخزەنی گۆڕەپانی بەرهەمە نەوتییەکان</h1>
     <div class="head-acts">
-      <button class="btn alt sm" id="adminBtn" type="button">چوونەژوورەوەی ئەدمین</button>
+      <button class="btn alt sm" id="notifyBtn" type="button">🔔 ئاگادارکردنەوە</button>
+        <button class="btn alt sm" id="adminBtn" type="button">چوونەژوورەوەی ئەدمین</button>
     </div>
   </div>
   <div class="print-head" id="printDate"></div>
@@ -2016,15 +2018,17 @@ body:not(.is-admin-session) .inst-paid-btn{display:none}
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getFirestore, doc, getDoc, getDocs, collection, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getMessaging, getToken, onMessage, isSupported } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging.js";
 
-const db = getFirestore(initializeApp({
+const fbApp = initializeApp({
   apiKey: "AIzaSyBw7KESs5Ui7-63QssCeMEj4vyRx1uCe7Q",
   authDomain: "oil-yard.firebaseapp.com",
   projectId: "oil-yard",
   storageBucket: "oil-yard.firebasestorage.app",
   messagingSenderId: "122373673621",
   appId: "1:122373673621:web:d9a2f52db1cf84a65e819c"
-}));
+});
+const db = getFirestore(fbApp);
 
 const SUPER_ADMIN_NAME = "Rezhwan taha";
 const DEFAULT_SECURITY = {
@@ -4330,6 +4334,12 @@ function buildInstItems(){
   return out;
 }
 
+function instNameHtml(name){
+  const parts = String(name || "").split(/\s*(?:\+|\/|،|,|\n|\s+و\s+)\s*/).map(x => x.trim()).filter(Boolean);
+  if(!parts.length) return "بێ ناو";
+  return parts.map(esc).join("<br>");
+}
+
 function instStatus(r){
   if(r.overdue.length){
     const days = -dayDiff(r.overdue[0].date);
@@ -4387,7 +4397,7 @@ function renderInstList(){
     tr.innerHTML = `
       <td data-label="#">${idx + 1}</td>
       <td class="num-c" data-label="ژمارەی گەنجینە"><b>${esc(it.code)}</b>${isLpg ? '<span class="lpg-mini">LPG</span>' : ""}</td>
-      <td class="txt-r" data-label="ناو"><b>${esc(it.data.customer || "بێ ناو")}</b></td>
+      <td class="txt-r inst-name" data-label="ناو"><b>${instNameHtml(it.data.customer)}</b></td>
       <td class="num-c" data-label="ژمارەی مۆب">${esc(it.data.phone || "-")}</td>
       <td class="num-c" data-label="قیست">${f.n}</td>
       <td class="num-c" data-label="بڕی قیست">${usdSheet(num(f.amount))}</td>
@@ -4577,6 +4587,68 @@ $("refreshInstBtn").onclick = async () => {
 };
 $("tabInst").onclick = () => view("inst");
 $("printInstBtn").onclick = printInstList;
+
+/* ===== ئاگادارکردنەوە (Push) ===== */
+const VAPID_KEY = "PASTE_YOUR_VAPID_KEY_HERE";
+
+function refreshNotifyBtn(){
+  const b = $("notifyBtn");
+  const on = ("Notification" in window) && Notification.permission === "granted" && localStorage.getItem("oil_yard_push_on") === "1";
+  b.classList.toggle("notify-on", on);
+  b.textContent = on ? "🔔 ئاگادارکردنەوە چالاکە" : "🔔 ئاگادارکردنەوە";
+}
+
+async function enablePush(){
+  if(VAPID_KEY.startsWith("PASTE")){ alert("کلیلی VAPID هێشتا دانەنراوە لە کۆدەکەدا."); return; }
+  try{
+    if(!("Notification" in window) || !("serviceWorker" in navigator) || !(await isSupported())){
+      alert("ئەم براوزەرە ئاگادارکردنەوە پشتگیری ناکات. لە ئایفۆن پێویستە سایتەکە بخەیتە سەر شاشەی سەرەکی (Add to Home Screen) و ئینجا لەوێوە بیکەیتەوە.");
+      return;
+    }
+    const perm = await Notification.requestPermission();
+    if(perm !== "granted"){ alert("ڕێگەت نەدا بە ئاگادارکردنەوە. لە ڕێکخستنەکانی براوزەر ڕێگەی پێ بدە."); return; }
+
+    const reg = await navigator.serviceWorker.register("/firebase-messaging-sw.js");
+    await navigator.serviceWorker.ready;
+    const messaging = getMessaging(fbApp);
+    const token = await getToken(messaging, { vapidKey: VAPID_KEY, serviceWorkerRegistration: reg });
+    if(!token){ alert("نەتوانرا ئامێرەکە تۆمار بکرێت."); return; }
+
+    await setDoc(doc(db, "push_tokens", token), {
+      token,
+      admin: adminName || "ڤیوەر",
+      device: navigator.userAgent.slice(0, 160),
+      createdAt: Date.now()
+    });
+    localStorage.setItem("oil_yard_push_on", "1");
+    refreshNotifyBtn();
+
+    /* کاتێک سایتەکە کراوەیە، ئاگادارکردنەوەکە لێرە پیشان دەدرێت */
+    onMessage(messaging, payload => {
+      const d = payload.data || {};
+      reg.showNotification(d.title || "قیستەکان", { body: d.body || "", tag: d.tag || undefined, dir: "rtl", lang: "ckb", data: { url: "/" } });
+    });
+    alert("ئاگادارکردنەوە چالاک کرا بۆ ئەم ئامێرە ✅");
+  }catch(e){
+    alert("هەڵە: " + (e && e.message ? e.message : e));
+  }
+}
+
+$("notifyBtn").onclick = enablePush;
+refreshNotifyBtn();
+if(("Notification" in window) && Notification.permission === "granted" && localStorage.getItem("oil_yard_push_on") === "1" && !VAPID_KEY.startsWith("PASTE")){
+  (async () => {
+    try{
+      if(!(await isSupported())) return;
+      const reg = await navigator.serviceWorker.register("/firebase-messaging-sw.js");
+      onMessage(getMessaging(fbApp), payload => {
+        const d = payload.data || {};
+        reg.showNotification(d.title || "قیستەکان", { body: d.body || "", tag: d.tag || undefined, dir: "rtl", lang: "ckb", data: { url: "/" } });
+      });
+    }catch(_){}
+  })();
+}
+
 $("exportInstExcelBtn").onclick = exportInstExcel;
 /* ===== باکئەپ و گەڕاندنەوە ===== */
 const BACKUP_FORMAT = "oil-yard-backup";
